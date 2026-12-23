@@ -1,0 +1,29 @@
+name: Unggah
+on:
+  push:
+    paths: [".github/workflows/unggah.yml"]
+permissions:
+  contents: write
+jobs:
+  unggah:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          set -e
+          cat > cek <<'X'
+          2f30dd7376041706a9093c697ba022ad9810281b6ad46fda27f59bfb2560a4db  GetFinity-Setup-2.0.0.exe
+          5912274cf224e2d211e7c572d8b88d8e6b889068aaf4902cd4b4d8542b358626  GetFinity-1.4.6-Setup.zip
+          ed6aa62314aa709d2a6aea9e051f6518b0d9b3de571baa3b65505c650131e478  Downhill_TikTok_Engine_EXE_v0.32.0.zip
+          c08686f0c20069275199ed6507c3bca521d3f1a3fd147cfac00162a4d3ae0ece  MKSM_TikTok_Engine_EXE_v0.2.9.zip
+          X
+          for f in $(awk '{print $2}' cek); do
+            curl -fsS --retry 3 -o "$f" "https://getgift.shop/downloads/$f" &
+          done
+          wait
+          sha256sum -c cek
+          gh release view v1 >/dev/null 2>&1 || gh release create v1 --title "File unduhan getgift.shop" --notes ""
+          gh release upload v1 $(awk '{print $2}' cek) --clobber
